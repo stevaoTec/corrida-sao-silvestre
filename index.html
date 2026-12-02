@@ -1276,12 +1276,19 @@ async function hashSenha(t) {
 document.getElementById('formSenha').addEventListener('submit', async e => {
   e.preventDefault();
   const inp = document.getElementById('senha');
-  let ok = false;
+  let ok = false, motivo = '';
+  if (!fb) await iniciarFirebase().catch(() => false);
   if (fb) {
-    try { const c = await fb.signIn(inp.value); ok = await ehAdmin(c.user.uid); if (!ok) await fb.signOut(); } catch (er) { ok = false; }
+    try {
+      const c = await fb.signIn(inp.value);
+      let doc; try { doc = await fb.getDoc(fb.doc(fb.fs, 'admins', c.user.uid)); } catch (er2) { throw { code: 'regras', uid: c.user.uid }; }
+      ok = doc.exists() && doc.data().enabled === true;
+      if (!ok) { const uid = c.user.uid; await fb.signOut(); throw { code: doc.exists() ? 'enabled' : 'sem-doc', uid }; }
+    } catch (er) { ok = false; const m = { 'auth/invalid-credential': 'Senha ou e-mail do usuário incorretos no Firebase.', 'auth/user-not-found': 'Usuário admin@corrida.example não existe no Authentication.', 'auth/wrong-password': 'Senha incorreta.', 'auth/operation-not-allowed': 'Ative o login por E-mail/senha no Authentication.', 'auth/unauthorized-domain': 'Adicione corrida-sao-silvestre.vercel.app em Domínios autorizados.', 'auth/invalid-api-key': 'Chave do Firebase inválida.', 'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos.', 'auth/network-request-failed': 'Sem conexão com o Firebase.', 'regras': 'Login ok, mas as regras do Firestore bloquearam a leitura de admins. Publique as regras.', 'sem-doc': 'Login ok, mas não existe admins/' + (er.uid || '') + ' no Firestore.', 'enabled': 'Documento admins/' + (er.uid || '') + ' existe, mas enabled não é boolean true.' }; motivo = m[er && er.code] || ('Erro: ' + ((er && (er.code || er.message)) || er)); }
     canEdit = ok;
-  } else ok = (await hashSenha(inp.value)) === ADMIN_HASH;
-  inp.value = ''; document.getElementById('erroSenha').classList.toggle('hide', ok);
+  } else if (window.AlaresFirebase) { motivo = 'Não consegui carregar o Firebase (internet ou bloqueio de rede). Recarregue a página.'; }
+  else ok = (await hashSenha(inp.value)) === ADMIN_HASH;
+  inp.value = ''; const eEl = document.getElementById('erroSenha'); if (!ok && motivo) eEl.textContent = motivo; eEl.classList.toggle('hide', ok);
   if (!ok) { const c = document.getElementById('cofre'); c.classList.remove('treme'); void c.offsetWidth; c.classList.add('treme'); return; }
   admin = true; if (!fb) try { sessionStorage.setItem('admin-silvestre', '1'); } catch (er) {}
   render(); toast('Bem-vinda ao box 🏁');
