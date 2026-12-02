@@ -1,10 +1,10 @@
 window.AlaresFirebase = {
-  apiKey: "AIzaSyD-zWeP_4dzzaDrGZ1B3rNMYWnMJEGUGRI",
-  authDomain: "gta6-88155.firebaseapp.com",
-  projectId: "gta6-88155",
-  storageBucket: "gta6-88155.firebasestorage.app",
-  messagingSenderId: "169033352869",
-  appId: "1:169033352869:web:9841374015914bd7b06f4c",
-  measurementId: "G-13K99TDV2L"
+  apiKey: "AIzaSyD4fUD2T76nPZusO_ZDqOuZViuono7TP40",
+  authDomain: "corrida-sao-silvestre.firebaseapp.com",
+  projectId: "corrida-sao-silvestre",
+  storageBucket: "corrida-sao-silvestre.firebasestorage.app",
+  messagingSenderId: "1084727342198",
+  appId: "1:1084727342198:web:f23396b3724ec2868a5b57",
+  measurementId: "G-F8DCH2HHNQ"
 };
 window.AlaresAdminEmail = "admin@corrida.example";
