@@ -534,6 +534,14 @@ footer b{color:var(--ink)}
               <input type="file" id="arquivo" accept="application/json" class="hide" />
               <button class="btn perigo" id="zerar" type="button">🗑️ Zerar mês</button>
             </div>
+            <div id="trocaSenha" style="margin-top:22px">
+              <p class="kicker">Trocar senha do box</p>
+              <form id="formTroca" class="form" style="margin-top:10px">
+                <label>Nova senha<input class="campo" type="password" id="nova1" minlength="6" autocomplete="new-password" required /></label>
+                <label>Repita a nova senha<input class="campo" type="password" id="nova2" minlength="6" autocomplete="new-password" required /></label>
+                <div class="full"><button class="btn leve" type="submit">🔑 Trocar senha</button></div>
+              </form>
+            </div>
             <p class="kicker" style="margin-top:20px">Nomes das pilotos</p>
             <div class="nomes" id="nomes"></div>
           </div>
@@ -739,7 +747,7 @@ const DEFAULT_CONFIG = {
   premio2: { dia: 22, descricao: 'Kit queijo + cesta surpresa' }
 };
 const DOC = 'corrida/estado', KEY = 'corrida-silvestre-v11';
-const ADMIN_HASH = '7a0e2d6b3d2baeb32196604a0ae5398dd55e478a09fdf641bc2fe643e44c48eb', SALT = 'silvestre-2026|';
+const ADMIN_HASH = '1961b4f6b0dc6e5fcdea1818f5132545fc9ee540bd4b4f12f3d4ad19f3e362e5', SALT = 'silvestre-2026|';
 const ORDEM_MODELOS = [0, 6, 2, 5, 7, 1, 11, 9, 4, 8, 3, 14]; // 12 silhuetas diferentes
 const CORES = ['#ff2d6f', '#1e293b', '#ff7b00', '#06b6d4', '#facc15', '#7c3aed', '#dc2626', '#2563eb', '#f1f5f9', '#94a3b8', '#b45309', '#c084fc'];
 
@@ -836,7 +844,7 @@ async function iniciarFirebase() {
     const F = await import(V + 'firebase-firestore.js');
     const app = initializeApp(window.AlaresFirebase);
     const fs = F.getFirestore(app), auth = A.getAuth(app);
-    fb = { auth, fs, ref: F.doc(fs, ...FB_DOC), setDoc: F.setDoc, getDoc: F.getDocFromServer, doc: F.doc, serverTimestamp: F.serverTimestamp,
+    fb = { auth, fs, updatePassword: p => A.updatePassword(auth.currentUser, p), ref: F.doc(fs, ...FB_DOC), setDoc: F.setDoc, getDoc: F.getDocFromServer, doc: F.doc, serverTimestamp: F.serverTimestamp,
       signIn: p => A.signInWithEmailAndPassword(auth, window.AlaresAdminEmail, p), signOut: () => A.signOut(auth) };
     modo = 'online · Firebase';
     F.onSnapshot(fb.ref, snap => { if (snap.exists()) { const d = dadosDe(snap.data()); if (d) { state = normaliza(d); render(); } } },
@@ -1054,6 +1062,7 @@ function renderAdmin(rows, rank) {
   if (!nomes.contains(document.activeElement))
     nomes.innerHTML = state.vendedoras.map(v => `<input class="campo" data-nome="${v.id}" value="${esc(v.nome)}" aria-label="Nome da piloto ${v.id}" />`).join('');
   document.getElementById('infoDados').textContent = `Modo: ${modo}.`;
+  document.getElementById('trocaSenha').classList.toggle('hide', !fb);
   const f = document.getElementById('formConfig'), c = cfg();
   if (!f.contains(document.activeElement)) {
     f.metaIndividual.value = c.metaIndividual; f.metaTotal.value = c.metaTotal; f.percentual.value = Math.round(c.premio1.percentual * 100);
@@ -1296,6 +1305,14 @@ document.getElementById('arquivo').onchange = async e => {
   catch (er) { toast('Arquivo inválido'); }
   e.target.value = '';
 };
+document.getElementById('formTroca').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = document.getElementById('nova1'), b = document.getElementById('nova2');
+  if (a.value !== b.value) return toast('As senhas não são iguais');
+  if (a.value.length < 6) return toast('Use pelo menos 6 caracteres');
+  try { await fb.updatePassword(a.value); a.value = b.value = ''; toast('Senha trocada ✔ Use a nova no próximo login'); }
+  catch (er) { toast(er && er.code === 'auth/requires-recent-login' ? 'Por segurança, saia do box, entre de novo e troque a senha logo em seguida' : 'Não foi possível trocar a senha agora'); }
+});
 let zerarArmado = false;
 document.getElementById('zerar').onclick = e => {
   const b = e.currentTarget;
