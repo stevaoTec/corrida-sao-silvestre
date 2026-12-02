@@ -378,6 +378,10 @@ main{padding-bottom:60px}
 @keyframes cair{to{transform:translate(var(--dx),110vh) rotate(var(--r));}}
 footer{text-align:center;padding:30px 0 40px;font-size:12px;color:var(--muted);font-weight:600}
 footer b{color:var(--ink)}
+footer .autor{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+footer .autor a{display:inline-flex;align-items:center;gap:6px;color:#0a66c2;font-weight:800;text-decoration:none;padding:6px 12px;border-radius:999px;background:#eaf3fc;border:1px solid #cfe3f7;transition:transform .2s,box-shadow .2s}
+footer .autor a:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(10,102,194,.5)}
+footer .autor svg{width:14px;height:14px}
 
 
 /* ================= 31 DIAS ================= */
@@ -663,7 +667,9 @@ footer b{color:var(--ink)}
   </div>
 </main>
 
-<footer><b>Corrida do Ma-Lucão</b> · Equipe Alares · que vença a melhor 🏁</footer>
+<footer><b>Corrida do Ma-Lucão</b> · Equipe Alares · que vença a melhor 🏁
+  <p class="autor">Criado por <b>Estevão</b> · <a href="https://www.linkedin.com/in/estevao-silva-984787347/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a></p>
+</footer>
 
 <div class="veu" id="veu"><div class="ficha" id="ficha"></div></div>
 <div id="festa"></div>
