@@ -1,4 +1,4 @@
-# Corrida São Silvestre — Painel de vendas (Equipe Alares)
+# Corrida do Ma-Lucão — Painel de vendas (Equipe Alares)
 
 Site estático (sem build): `index.html`, `firebase-config.js`, `vercel.json`.
 
