@@ -890,7 +890,7 @@ const inMonth = d => typeof d === 'string' && d.startsWith(cfg().mes);
 const vendasMes = v => v.vendas.filter(inMonth);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const find = id => state.vendedoras.find(v => String(v.id) === String(id));
-const modeloDe = v => { const i = (v.id - 1) % 12, m = GTA6_MODELS[ORDEM_MODELOS[i] % GTA6_MODELS.length];
+const modeloDe = v => { const i = (v.id - 1) % CORES.length, m = GTA6_MODELS[ORDEM_MODELOS[i % ORDEM_MODELOS.length] % GTA6_MODELS.length];
   return { ...m, body: CORES[i], tinta: CORES[i] === '#f1f5f9' ? '#64748b' : CORES[i] }; };
 const numDe = v => String(v.id).padStart(2, '0');
 const inicial = n => esc((n || '?').trim().charAt(0).toUpperCase());
