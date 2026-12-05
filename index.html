@@ -861,14 +861,14 @@ footer .autor svg{width:14px;height:14px}
 
 /* ================= CONFIG ================= */
 const DEFAULT_CONFIG = {
-  mes: '2026-12', nomeMes: 'Dezembro 2026', vendedoras: 12, metaIndividual: 15, metaTotal: 180,
+  mes: '2026-12', nomeMes: 'Dezembro 2026', vendedoras: 17, metaIndividual: 15, metaTotal: 255,
   premio1: { dia: 15, percentual: 0.75, valor: 'R$ 300,00' },
   premio2: { dia: 22, descricao: 'Kit queijo + cesta surpresa' }
 };
 const DOC = 'corrida/estado', KEY = 'corrida-silvestre-v11';
 const ADMIN_HASH = '1961b4f6b0dc6e5fcdea1818f5132545fc9ee540bd4b4f12f3d4ad19f3e362e5', SALT = 'silvestre-2026|';
-const ORDEM_MODELOS = [0, 6, 2, 5, 7, 1, 11, 9, 4, 8, 3, 14]; // 12 silhuetas diferentes
-const CORES = ['#ff2d6f', '#1e293b', '#ff7b00', '#06b6d4', '#facc15', '#7c3aed', '#dc2626', '#2563eb', '#f1f5f9', '#94a3b8', '#b45309', '#c084fc'];
+const ORDEM_MODELOS = [0, 6, 2, 5, 7, 1, 11, 9, 4, 8, 3, 14, 12, 13, 10]; // 15 modelos antes de repetir
+const CORES = ['#ff2d6f', '#1e293b', '#ff7b00', '#06b6d4', '#facc15', '#7c3aed', '#dc2626', '#2563eb', '#f1f5f9', '#94a3b8', '#b45309', '#c084fc', '#22c55e', '#f43f5e', '#0ea5e9', '#84cc16', '#a16207'];
 
 /* ================= ESTADO ================= */
 let state = seed(), canEdit = false, db = null, modo = 'carregando', aba = 'pista';
@@ -877,9 +877,10 @@ const FB_DOC = ['campaigns', 'sao-silvestre'];
 let admin = false; try { admin = sessionStorage.getItem('admin-silvestre') === '1'; } catch (e) {}
 let pularFesta = true, vencAnt = null, posAnt = {}, entradaPendente = !matchMedia('(prefers-reduced-motion: reduce)').matches, fichaAberta = null;
 
+const MAX_JOGADORES = 17;
 function seed() {
   return { config: structuredClone(DEFAULT_CONFIG),
-    vendedoras: Array.from({ length: DEFAULT_CONFIG.vendedoras }, (_, i) => ({ id: i + 1, nome: `Vendedora ${i + 1}`, vendas: [] })) };
+    vendedoras: Array.from({ length: MAX_JOGADORES }, (_, i) => ({ id: i + 1, nome: `Jogador ${i + 1}`, vendas: [] })) };
 }
 const cfg = () => state.config;
 const ultDia = () => { const [y, m] = cfg().mes.split('-').map(Number); return new Date(y, m, 0).getDate(); };
@@ -919,7 +920,19 @@ function dadosDe(x) {
 }
 function normaliza(s) {
   const b = seed(), c = s.config || {};
-  return { config: { ...b.config, ...c, premio1: { ...b.config.premio1, ...(c.premio1 || {}) }, premio2: { ...b.config.premio2, ...(c.premio2 || {}) } }, vendedoras: s.vendedoras };
+  const vendedoras = Array.isArray(s.vendedoras) ? [...s.vendedoras] : [...b.vendedoras];
+  const quantidadeOriginal = vendedoras.length;
+  const quantidadeFinal = Math.max(MAX_JOGADORES, quantidadeOriginal);
+  let proximoId = vendedoras.reduce((maior, v) => Math.max(maior, Number(v.id) || 0), 0) + 1;
+  while (vendedoras.length < quantidadeFinal) {
+    vendedoras.push({ id: proximoId, nome: `Jogador ${proximoId}`, vendas: [] });
+    proximoId++;
+  }
+  const config = { ...b.config, ...c, premio1: { ...b.config.premio1, ...(c.premio1 || {}) }, premio2: { ...b.config.premio2, ...(c.premio2 || {}) } };
+  const metaIndividual = Number(config.metaIndividual) || b.config.metaIndividual;
+  if (Number(c.metaTotal) === quantidadeOriginal * metaIndividual) config.metaTotal = quantidadeFinal * metaIndividual;
+  config.vendedoras = quantidadeFinal;
+  return { config, vendedoras };
 }
 async function salvar() {
   if (fb) {
