@@ -871,13 +871,13 @@ const ORDEM_MODELOS = [0, 6, 2, 5, 7, 1, 11, 9, 4, 8, 3, 14, 12, 13, 10]; // 15 
 const CORES = ['#ff2d6f', '#1e293b', '#ff7b00', '#06b6d4', '#facc15', '#7c3aed', '#dc2626', '#2563eb', '#f1f5f9', '#94a3b8', '#b45309', '#c084fc', '#22c55e', '#f43f5e', '#0ea5e9', '#84cc16', '#a16207'];
 
 /* ================= ESTADO ================= */
+const MAX_JOGADORES = 17;
 let state = seed(), canEdit = false, db = null, modo = 'carregando', aba = 'pista';
 let fb = null; // Firebase, quando o site roda fora do Claude (Vercel)
 const FB_DOC = ['campaigns', 'sao-silvestre'];
 let admin = false; try { admin = sessionStorage.getItem('admin-silvestre') === '1'; } catch (e) {}
 let pularFesta = true, vencAnt = null, posAnt = {}, entradaPendente = !matchMedia('(prefers-reduced-motion: reduce)').matches, fichaAberta = null;
 
-const MAX_JOGADORES = 17;
 function seed() {
   return { config: structuredClone(DEFAULT_CONFIG),
     vendedoras: Array.from({ length: MAX_JOGADORES }, (_, i) => ({ id: i + 1, nome: `Jogador ${i + 1}`, vendas: [] })) };
